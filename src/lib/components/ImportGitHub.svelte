@@ -11,7 +11,10 @@
   let loading = false;
   let error = "";
   let preview: FetchedReadme | null = null;
-  let selectedColor = ACCENT_COLORS[0];
+  // Annoté `string` : sans cela, TypeScript fige le type sur la première
+  // couleur de la liste (`ACCENT_COLORS` est `as const`) et refuse toutes les
+  // autres au moment du clic.
+  let selectedColor: string = ACCENT_COLORS[0];
   let importing = false;
 
   function close() {
