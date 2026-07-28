@@ -16,9 +16,47 @@ fn projects_file(base: &PathBuf) -> PathBuf {
     base.join("projects.json")
 }
 
+/// Vérifie qu'un identifiant de projet est utilisable comme nom de fichier.
+///
+/// Les identifiants sont des UUID produits par `crypto.randomUUID()`, mais ils
+/// arrivent ici depuis la webview, qui affiche du Markdown venu de dépôts
+/// arbitraires : on ne peut pas la considérer comme digne de confiance. Sans ce
+/// filtre, un `id` valant `../../../quelque-chose` sortait du dossier de données
+/// et écrasait un fichier ailleurs sur le disque.
+///
+/// On n'accepte donc que des caractères qui ne peuvent pas changer de dossier :
+/// ni séparateur, ni `..`, ni chemin absolu.
+fn check_id(id: &str) -> Result<(), String> {
+    let valide = !id.is_empty()
+        && id.len() <= 64
+        && id
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_');
+    if valide {
+        Ok(())
+    } else {
+        Err(format!("Invalid project id: {id}"))
+    }
+}
+
 /// Returns path to readmes/<id>.md
-fn readme_file(base: &PathBuf, id: &str) -> PathBuf {
-    base.join("readmes").join(format!("{id}.md"))
+///
+/// L'identifiant est validé au préalable : voir [`check_id`].
+fn readme_file(base: &PathBuf, id: &str) -> Result<PathBuf, String> {
+    check_id(id)?;
+    Ok(base.join("readmes").join(format!("{id}.md")))
+}
+
+/// L'URL est-elle sûre à confier au navigateur du système ?
+///
+/// `open::that` transmet la chaîne au gestionnaire de l'OS, qui ne se limite pas
+/// au web : selon la plateforme, un `file:`, un chemin local ou un schéma exotique
+/// peut lancer un programme. On s'en tient donc à http(s), et on refuse les
+/// caractères de contrôle, qui servent à masquer la vraie cible.
+fn is_safe_web_url(url: &str) -> bool {
+    let minuscule = url.to_ascii_lowercase();
+    (minuscule.starts_with("http://") || minuscule.starts_with("https://"))
+        && !url.chars().any(|c| c.is_control())
 }
 
 // ── Commands ─────────────────────────────────────────────────────────────────
@@ -93,8 +131,8 @@ fn save_projects(
 
     // Write each readme file
     for (id, content) in &readmes {
-        fs::write(readme_file(&base, id), content)
-            .map_err(|e| format!("Cannot write readme {id}: {e}"))?;
+        let path = readme_file(&base, id)?;
+        fs::write(path, content).map_err(|e| format!("Cannot write readme {id}: {e}"))?;
     }
 
     Ok(())
@@ -104,7 +142,7 @@ fn save_projects(
 #[tauri::command]
 fn delete_readme(app: tauri::AppHandle, id: String) -> Result<(), String> {
     let base = data_dir(&app)?;
-    let path = readme_file(&base, &id);
+    let path = readme_file(&base, &id)?;
     if path.exists() {
         fs::remove_file(&path)
             .map_err(|e| format!("Cannot delete readme {id}: {e}"))?;
@@ -113,8 +151,13 @@ fn delete_readme(app: tauri::AppHandle, id: String) -> Result<(), String> {
 }
 
 /// Open a URL in the system default browser.
+///
+/// Refuse tout ce qui n'est pas une adresse web : voir [`is_safe_web_url`].
 #[tauri::command]
 fn open_url(url: String) -> Result<(), String> {
+    if !is_safe_web_url(&url) {
+        return Err(format!("Refused non-web URL: {url}"));
+    }
     open::that(&url).map_err(|e| format!("Cannot open URL: {e}"))
 }
 
@@ -207,4 +250,72 @@ pub fn run() {
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn accepte_un_uuid_normal() {
+        // La forme que produit `crypto.randomUUID()` côté interface.
+        assert!(check_id("f81d4fae-7dec-11d0-a765-00a0c91e6bf6").is_ok());
+        assert!(check_id("abc_123-XYZ").is_ok());
+    }
+
+    #[test]
+    fn refuse_tout_ce_qui_change_de_dossier() {
+        // Le cœur du correctif : chacune de ces valeurs faisait sortir
+        // l'écriture du dossier de données de l'application.
+        for piege in [
+            "../../../evade",
+            "..",
+            "sous/dossier",
+            "sous\\dossier",
+            "/absolu",
+            "C:\\Windows\\System32\\truc",
+            "avec espace",
+            "",
+        ] {
+            assert!(check_id(piege).is_err(), "aurait dû être refusé : {piege}");
+        }
+    }
+
+    #[test]
+    fn un_identifiant_valide_reste_dans_le_dossier_des_readmes() {
+        let base = PathBuf::from("/data");
+        let chemin = readme_file(&base, "abc-123").expect("identifiant valide");
+        assert_eq!(chemin, PathBuf::from("/data/readmes/abc-123.md"));
+    }
+
+    #[test]
+    fn un_identifiant_piege_ne_produit_aucun_chemin() {
+        let base = PathBuf::from("/data");
+        assert!(readme_file(&base, "../../../evade").is_err());
+    }
+
+    #[test]
+    fn nautorise_que_les_adresses_web() {
+        assert!(is_safe_web_url("https://github.com/axolotty/ReadmeVaultCross"));
+        assert!(is_safe_web_url("http://localhost:1420"));
+        assert!(is_safe_web_url("HTTPS://EXEMPLE.FR"));
+    }
+
+    #[test]
+    fn refuse_les_schemas_qui_lancent_autre_chose_quun_navigateur() {
+        for piege in [
+            "file:///etc/passwd",
+            "javascript:alert(1)",
+            "data:text/html,<script>alert(1)</script>",
+            "smb://serveur/partage",
+            "/usr/bin/xcalc",
+            "C:\\Windows\\System32\\calc.exe",
+            "",
+            // Un saut de ligne sert à masquer la vraie cible dans un journal
+            // ou une boîte de dialogue.
+            "https://exemple.fr\n\rmalveillant",
+        ] {
+            assert!(!is_safe_web_url(piege), "aurait dû être refusé : {piege}");
+        }
+    }
 }
