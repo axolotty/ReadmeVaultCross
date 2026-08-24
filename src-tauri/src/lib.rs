@@ -48,16 +48,17 @@ fn load_projects(
     if readmes_dir.exists() {
         for entry in fs::read_dir(&readmes_dir)
             .map_err(|e| format!("Cannot read readmes dir: {e}"))?
+            .flatten()
         {
-            if let Ok(entry) = entry {
-                let path = entry.path();
-                if path.extension().and_then(|e| e.to_str()) == Some("md") {
-                    if let Some(stem) = path.file_stem().and_then(|s| s.to_str()) {
-                        if let Ok(content) = fs::read_to_string(&path) {
-                            readmes.insert(stem.to_string(), content);
-                        }
-                    }
-                }
+            let path = entry.path();
+            if path.extension().and_then(|e| e.to_str()) != Some("md") {
+                continue;
+            }
+            if let (Some(stem), Ok(content)) = (
+                path.file_stem().and_then(|s| s.to_str()),
+                fs::read_to_string(&path),
+            ) {
+                readmes.insert(stem.to_string(), content);
             }
         }
     }
@@ -189,43 +190,14 @@ pub fn run() {
             app.set_menu(menu)?;
             Ok(())
         })
-        .on_menu_event(|app, event| match event.id().as_ref() {
-            "new_project" => {
-                if let Some(win) = app.get_webview_window("main") {
-                    let _ = win.emit("menu:new-project", ());
-                }
+        .on_menu_event(|app, event| {
+            // Relaie chaque item vers le webview : "check_update" devient "menu:check-update"
+            if let Some(win) = app.get_webview_window("main") {
+                let _ = win.emit(
+                    &format!("menu:{}", event.id().as_ref().replace('_', "-")),
+                    (),
+                );
             }
-            "import_github" => {
-                if let Some(win) = app.get_webview_window("main") {
-                    let _ = win.emit("menu:import-github", ());
-                }
-            }
-            "import_file" => {
-                if let Some(win) = app.get_webview_window("main") {
-                    let _ = win.emit("menu:import-file", ());
-                }
-            }
-            "import_bulk" => {
-                if let Some(win) = app.get_webview_window("main") {
-                    let _ = win.emit("menu:import-bulk", ());
-                }
-            }
-            "about" => {
-                if let Some(win) = app.get_webview_window("main") {
-                    let _ = win.emit("menu:about", ());
-                }
-            }
-            "help" => {
-                if let Some(win) = app.get_webview_window("main") {
-                    let _ = win.emit("menu:help", ());
-                }
-            }
-            "check_update" => {
-                if let Some(win) = app.get_webview_window("main") {
-                    let _ = win.emit("menu:check-update", ());
-                }
-            }
-            _ => {}
         })
         .invoke_handler(tauri::generate_handler![
             load_projects,

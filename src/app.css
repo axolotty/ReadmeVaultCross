@@ -10,10 +10,6 @@
   --color-primary: #6C63FF;
   --color-accent-1: #FF6584;
   --color-accent-2: #43D9AD;
-  --color-accent-3: #F7B731;
-  --color-accent-4: #4ECDC4;
-  --color-accent-5: #FF6B6B;
-  --color-accent-6: #A29BFE;
 
   /* Sidebar */
   --sidebar-bg: #1e1e2e;
@@ -32,14 +28,7 @@
   --main-text-muted: #6c7086;
   --main-border: #e8e8f0;
 
-  /* Tabs */
-  --tab-active-bg: #ffffff;
-  --tab-inactive-bg: transparent;
-  --tab-border: #e8e8f0;
-
   /* Shadows */
-  --shadow-sm: 0 1px 3px rgba(0,0,0,0.08);
-  --shadow-md: 0 4px 16px rgba(0,0,0,0.12);
   --shadow-lg: 0 8px 32px rgba(0,0,0,0.18);
 
   /* Transitions */
@@ -87,16 +76,6 @@ html, body {
 }
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(108, 99, 255, 0.5);
-}
-
-/* Utility classes */
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
 }
 
 /* Modal overlay */

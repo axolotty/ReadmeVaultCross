@@ -11,10 +11,11 @@
   import HelpModal from "./lib/components/HelpModal.svelte";
   import UpdaterModal from "./lib/components/UpdaterModal.svelte";
   import { load, selectedProject } from "./lib/store";
+  import type { Project } from "./lib/types";
 
   // Modal state
   let showProjectForm = false;
-  let editingProject = null;
+  let editingProject: Project | null = null;
   let showImportGitHub = false;
   let showImportBulk = false;
   let showSettings = false;

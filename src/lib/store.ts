@@ -77,17 +77,10 @@ export const filteredProjects = derived(
       case "smallest":
         list.sort((a, b) => a.readme.length - b.readme.length);
         break;
-      case "manual":
-        // Keep original order (as stored)
-        break;
     }
 
-    // Pinned items always at top
-    list.sort((a, b) => {
-      if (a.isPinned && !b.isPinned) return -1;
-      if (!a.isPinned && b.isPinned) return 1;
-      return 0;
-    });
+    // Épinglés toujours en tête (tri stable : l'ordre précédent est conservé)
+    list.sort((a, b) => +b.isPinned - +a.isPinned);
 
     return list;
   }
@@ -126,20 +119,11 @@ export async function load() {
       readme: result.readmes[meta.id] ?? "",
     }));
 
-    if (loaded.length === 0) {
-      const samples = makeSampleProjects();
-      projects.set(samples);
-      await persist(samples);
-      selectedId.set(samples[0].id);
-    } else {
-      projects.set(loaded);
-      selectedId.set(loaded[0]?.id ?? null);
-    }
+    projects.set(loaded);
+    selectedId.set(loaded[0]?.id ?? null);
   } catch (e) {
     console.error("Failed to load projects:", e);
-    const samples = makeSampleProjects();
-    projects.set(samples);
-    selectedId.set(samples[0].id);
+    projects.set([]);
   }
 }
 
@@ -236,158 +220,3 @@ export async function refreshFromGitHub(id: string, token?: string) {
   });
 }
 
-// ── Sample projects ───────────────────────────────────────────────────────────
-
-function makeSampleProjects(): Project[] {
-  const now = nowISO();
-  return [
-    {
-      id: generateId(),
-      name: "Mon Portfolio",
-      description: "Site web personnel avec Next.js et TypeScript",
-      readme: `# Mon Portfolio
-
-Un site web portfolio moderne construit avec **Next.js 14** et **TypeScript**.
-
-## Stack technique
-
-- **Framework**: Next.js 14 (App Router)
-- **Langage**: TypeScript
-- **Styles**: Tailwind CSS
-- **Animations**: Framer Motion
-- **Déploiement**: Vercel
-
-## Fonctionnalités
-
-- 🎨 Design responsive et moderne
-- ⚡ Performance optimisée (Lighthouse 100)
-- 🌍 Multi-langue (FR/EN)
-- 📊 Analytics intégrés
-
-## Installation
-
-\`\`\`bash
-git clone https://github.com/monuser/portfolio
-cd portfolio
-npm install
-npm run dev
-\`\`\`
-
-Ouvrez [http://localhost:3000](http://localhost:3000) dans votre navigateur.
-
-## Structure
-
-\`\`\`
-src/
-├── app/
-│   ├── layout.tsx
-│   ├── page.tsx
-│   └── globals.css
-├── components/
-│   ├── Header.tsx
-│   ├── Hero.tsx
-│   └── Projects.tsx
-└── lib/
-    └── utils.ts
-\`\`\`
-
-## Déploiement
-
-\`\`\`bash
-npm run build
-vercel deploy
-\`\`\`
-
-## Licence
-
-MIT — Valentin Roche
-`,
-      gitURL: "",
-      tags: ["nextjs", "typescript", "web"],
-      color: "#6C63FF",
-      createdAt: now,
-      updatedAt: now,
-      isPinned: true,
-    },
-    {
-      id: generateId(),
-      name: "API REST",
-      description: "API REST avec Node.js, Express et PostgreSQL",
-      readme: `# API REST — Node.js + PostgreSQL
-
-API RESTful complète avec authentification JWT et base de données PostgreSQL.
-
-## Technologies
-
-- **Runtime**: Node.js 20
-- **Framework**: Express 4
-- **Base de données**: PostgreSQL 16 + Prisma ORM
-- **Auth**: JWT + bcrypt
-- **Validation**: Zod
-- **Tests**: Vitest + Supertest
-
-## Démarrage rapide
-
-\`\`\`bash
-# Installer les dépendances
-npm install
-
-# Configurer l'environnement
-cp .env.example .env
-
-# Lancer les migrations
-npx prisma migrate dev
-
-# Démarrer le serveur
-npm run dev
-\`\`\`
-
-## Endpoints
-
-| Méthode | Route | Description |
-|---------|-------|-------------|
-| POST | /auth/register | Créer un compte |
-| POST | /auth/login | Se connecter |
-| GET | /users/me | Profil utilisateur |
-| GET | /projects | Liste des projets |
-| POST | /projects | Créer un projet |
-| PUT | /projects/:id | Modifier un projet |
-| DELETE | /projects/:id | Supprimer un projet |
-
-## Exemple de requête
-
-\`\`\`javascript
-const response = await fetch('/api/projects', {
-  method: 'POST',
-  headers: {
-    'Content-Type': 'application/json',
-    'Authorization': \`Bearer \${token}\`
-  },
-  body: JSON.stringify({
-    name: 'Mon projet',
-    description: 'Description du projet'
-  })
-});
-\`\`\`
-
-## Variables d'environnement
-
-\`\`\`env
-DATABASE_URL=postgresql://user:pass@localhost:5432/mydb
-JWT_SECRET=your-super-secret-key
-PORT=3000
-\`\`\`
-
-## Licence
-
-MIT
-`,
-      gitURL: "",
-      tags: ["nodejs", "backend", "postgresql"],
-      color: "#43D9AD",
-      createdAt: now,
-      updatedAt: now,
-      isPinned: false,
-    },
-  ];
-}

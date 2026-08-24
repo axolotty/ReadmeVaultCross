@@ -1,7 +1,8 @@
 <script lang="ts">
-  import { createEventDispatcher, onMount, afterUpdate } from "svelte";
+  import { createEventDispatcher } from "svelte";
   import { renderMarkdown } from "../markdown";
   import type { Project, TabMode } from "../types";
+  import { formatSize } from "../types";
   import { invoke } from "@tauri-apps/api/core";
   import { githubToken, updateProject, refreshFromGitHub } from "../store";
 
@@ -61,9 +62,7 @@
   }
 
   function readableSize(content: string): string {
-    const bytes = new TextEncoder().encode(content).length;
-    if (bytes < 1024) return `${bytes} o`;
-    return `${(bytes / 1024).toFixed(1)} Ko`;
+    return formatSize(new TextEncoder().encode(content).length);
   }
 </script>
 

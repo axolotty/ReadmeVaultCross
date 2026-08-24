@@ -1,7 +1,6 @@
 export interface GithubRepo {
   id: number;
   name: string;
-  full_name: string;
   description: string | null;
   html_url: string;
   updated_at: string;
@@ -15,13 +14,10 @@ export interface FetchedReadme {
 }
 
 function authHeaders(token?: string): HeadersInit {
-  const headers: Record<string, string> = {
+  return {
     Accept: "application/vnd.github.v3+json",
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
   };
-  if (token) {
-    headers["Authorization"] = `Bearer ${token}`;
-  }
-  return headers;
 }
 
 /** Fetch raw readme content from a GitHub repo URL */
@@ -60,7 +56,7 @@ export async function fetchRepoReadme(
     throw new Error(`No README found for ${owner}/${repo} (${readmeRes.status})`);
   }
   const readmeData = await readmeRes.json();
-  // GitHub returns base64-encoded content — decode properly as UTF-8
+  // GitHub returns base64-encoded content: decode properly as UTF-8
   const b64 = readmeData.content.replace(/\n/g, "");
   const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
   const raw = new TextDecoder("utf-8").decode(bytes);
@@ -90,7 +86,6 @@ export async function fetchUserRepos(token: string): Promise<GithubRepo[]> {
       );
     }
     const repos: GithubRepo[] = await res.json();
-    if (repos.length === 0) break;
     allRepos.push(...repos);
     if (repos.length < 100) break;
     page++;

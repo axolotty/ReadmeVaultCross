@@ -2,7 +2,7 @@
   import { createEventDispatcher } from "svelte";
   import { fetchUserRepos, fetchRepoReadme, type GithubRepo } from "../github";
   import { githubToken, addProject, projects } from "../store";
-  import { ACCENT_COLORS } from "../types";
+  import { ACCENT_COLORS, formatDate } from "../types";
   import { get } from "svelte/store";
 
   const dispatch = createEventDispatcher();
@@ -115,18 +115,11 @@
     done = true;
     importing = false;
   }
-
-  function formatDate(iso: string): string {
-    return new Date(iso).toLocaleDateString("fr-FR", {
-      day: "2-digit",
-      month: "short",
-      year: "numeric",
-    });
-  }
 </script>
 
 <svelte:window on:keydown={onKeyDown} />
 
+<!-- svelte-ignore a11y-click-events-have-key-events a11y-no-static-element-interactions -->
 <div class="modal-overlay" on:click|self={close}>
   <div class="modal-box bulk-modal">
     <div class="modal-header">
@@ -164,6 +157,7 @@
         <!-- Token + fetch -->
         <div class="form-group">
           <label for="bulk-token">Token GitHub *</label>
+          <!-- svelte-ignore a11y-autofocus -->
           <input
             id="bulk-token"
             type="password"

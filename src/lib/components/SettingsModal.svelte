@@ -1,6 +1,7 @@
 <script lang="ts">
   import { createEventDispatcher } from "svelte";
   import { githubToken, projects } from "../store";
+  import { formatSize } from "../types";
   import { get } from "svelte/store";
 
   const dispatch = createEventDispatcher();
@@ -45,16 +46,11 @@
 
   $: projectCount = $projects.length;
   $: totalSize = $projects.reduce((acc, p) => acc + p.readme.length, 0);
-
-  function formatSize(bytes: number): string {
-    if (bytes < 1024) return `${bytes} o`;
-    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} Ko`;
-    return `${(bytes / 1024 / 1024).toFixed(2)} Mo`;
-  }
 </script>
 
 <svelte:window on:keydown={onKeyDown} />
 
+<!-- svelte-ignore a11y-click-events-have-key-events a11y-no-static-element-interactions -->
 <div class="modal-overlay" on:click|self={close}>
   <div class="modal-box settings-modal">
     <div class="modal-header">
@@ -184,19 +180,6 @@
         <button class="btn-secondary" on:click={exportData}>
           {exportSuccess ? "✓ Exporté !" : "Exporter en JSON"}
         </button>
-      </section>
-
-      <!-- About section -->
-      <section class="settings-section about-section">
-        <div class="app-logo">📚</div>
-        <div class="about-info">
-          <div class="about-name">ReadmeVault</div>
-          <div class="about-version">Version 1.0.0</div>
-          <div class="about-desc">
-            Port cross-platform de l'app macOS SwiftUI.<br>
-            Construit avec Tauri v2 + Svelte 4 + TypeScript.
-          </div>
-        </div>
       </section>
     </div>
   </div>
@@ -367,34 +350,6 @@
   .stat-label {
     font-size: 12px;
     color: var(--main-text-muted);
-  }
-
-  /* About */
-  .about-section {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-  }
-
-  .app-logo { font-size: 36px; }
-
-  .about-name {
-    font-size: 16px;
-    font-weight: 700;
-    color: var(--main-text);
-    margin-bottom: 2px;
-  }
-
-  .about-version {
-    font-size: 12px;
-    color: var(--color-primary);
-    margin-bottom: 6px;
-  }
-
-  .about-desc {
-    font-size: 12px;
-    color: var(--main-text-muted);
-    line-height: 1.5;
   }
 
   /* Buttons */

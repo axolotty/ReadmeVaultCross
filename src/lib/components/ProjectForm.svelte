@@ -1,7 +1,7 @@
 <script lang="ts">
   import { createEventDispatcher } from "svelte";
   import { addProject, updateProject } from "../store";
-  import { ACCENT_COLORS, generateId, nowISO } from "../types";
+  import { ACCENT_COLORS } from "../types";
   import type { Project } from "../types";
 
   export let project: Project | null = null;
@@ -76,6 +76,7 @@
 
 <svelte:window on:keydown={onKeyDown} />
 
+<!-- svelte-ignore a11y-click-events-have-key-events a11y-no-static-element-interactions -->
 <div class="modal-overlay" on:click|self={close}>
   <div class="modal-box form-modal">
     <!-- Modal header -->
@@ -107,6 +108,7 @@
       {#if activeTab === "general"}
         <div class="form-group">
           <label for="proj-name">Nom *</label>
+          <!-- svelte-ignore a11y-autofocus -->
           <input
             id="proj-name"
             type="text"
@@ -147,6 +149,7 @@
         </div>
 
         <div class="form-group">
+          <!-- svelte-ignore a11y-label-has-associated-control -->
           <label>Couleur</label>
           <div class="color-grid">
             {#each ACCENT_COLORS as c}

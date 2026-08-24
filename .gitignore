@@ -17,3 +17,6 @@ Thumbs.db
 # Env
 .env
 .env.local
+
+# Schemas generes par tauri-build
+src-tauri/gen/

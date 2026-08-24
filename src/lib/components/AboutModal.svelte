@@ -1,11 +1,18 @@
 <script lang="ts">
-  import { createEventDispatcher } from "svelte";
+  import { createEventDispatcher, onMount } from "svelte";
+  import { getVersion } from "@tauri-apps/api/app";
   const dispatch = createEventDispatcher();
 
   const year = new Date().getFullYear();
+
+  // Version lue depuis tauri.conf.json (une seule source de vérité)
+  let version = "";
+  onMount(async () => {
+    version = await getVersion();
+  });
 </script>
 
-<!-- svelte-ignore a11y-click-events-have-key-events -->
+<!-- svelte-ignore a11y-click-events-have-key-events a11y-no-noninteractive-element-interactions a11y-no-static-element-interactions -->
 <div class="overlay" on:click={() => dispatch("close")} role="dialog" aria-modal="true">
   <div class="modal" on:click|stopPropagation>
 
@@ -19,7 +26,7 @@
         </svg>
       </div>
       <h1 class="app-name">ReadmeVault</h1>
-      <span class="app-version">Version 1.0.0</span>
+      <span class="app-version">Version {version}</span>
     </div>
 
     <div class="info-list">

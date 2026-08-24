@@ -5,7 +5,8 @@ edition = "2021"
 
 [lib]
 name = "readme_vault_lib"
-crate-type = ["staticlib", "cdylib", "rlib"]
+# rlib suffit pour le desktop (staticlib/cdylib ne servent qu'aux cibles mobiles)
+crate-type = ["rlib"]
 
 [build-dependencies]
 tauri-build = { version = "2", features = [] }
@@ -14,7 +15,6 @@ tauri-build = { version = "2", features = [] }
 tauri = { version = "2", features = [] }
 tauri-plugin-updater = "2"
 tauri-plugin-process = "2"
-serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 open = "5"
 

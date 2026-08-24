@@ -6,15 +6,13 @@
     { key: "⌘N",  label: "Nouveau projet" },
     { key: "⌘O",  label: "Ouvrir un fichier README local" },
     { key: "⌘I",  label: "Importer depuis GitHub" },
-    { key: "⌘D",  label: "Dupliquer le projet sélectionné" },
     { key: "⌘/",  label: "Afficher cette aide" },
-    { key: "⌘⌫", label: "Supprimer le(s) projet(s) sélectionné(s)" },
     { key: "⎋",   label: "Fermer / Annuler" },
   ];
 
   const features = [
     { icon: "⑂", title: "Import GitHub", desc: "Colle une URL de dépôt pour récupérer le README automatiquement." },
-    { icon: "📄", title: "Import local", desc: "Ouvre un fichier .md — le titre est détecté automatiquement." },
+    { icon: "📄", title: "Import local", desc: "Ouvre un fichier .md (le titre est détecté automatiquement)." },
     { icon: "📌", title: "Épingler", desc: "Clic droit sur un projet pour le garder en tête de liste." },
     { icon: "⇅",  title: "Trier", desc: "Par nom, date, taille ou manuellement par glisser-déposer." },
     { icon: "☑",  title: "Multi-sélection", desc: "⌘+clic pour sélectionner plusieurs projets, puis supprimer." },
@@ -34,7 +32,7 @@
   }
 </script>
 
-<!-- svelte-ignore a11y-click-events-have-key-events -->
+<!-- svelte-ignore a11y-click-events-have-key-events a11y-no-noninteractive-element-interactions a11y-no-static-element-interactions -->
 <div class="overlay" on:click={() => dispatch("close")} role="dialog" aria-modal="true">
   <div class="modal" on:click|stopPropagation>
 

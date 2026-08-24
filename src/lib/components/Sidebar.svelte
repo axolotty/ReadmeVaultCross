@@ -13,7 +13,7 @@
     reorderProjects,
     projects,
   } from "../store";
-  import { getInitials } from "../types";
+  import { getInitials, formatDate } from "../types";
   import type { Project, SortMode } from "../types";
   import { get } from "svelte/store";
 
@@ -170,14 +170,6 @@
     { value: "biggest", label: "Plus grand" },
     { value: "smallest", label: "Plus petit" },
   ];
-
-  function formatDate(iso: string): string {
-    return new Date(iso).toLocaleDateString("fr-FR", {
-      day: "2-digit",
-      month: "short",
-      year: "numeric",
-    });
-  }
 </script>
 
 <svelte:window on:click={closeContextMenu} />
@@ -361,6 +353,7 @@
 
 <!-- Context menu -->
 {#if contextMenu}
+  <!-- svelte-ignore a11y-click-events-have-key-events a11y-no-static-element-interactions -->
   <div
     class="context-menu"
     style="left: {contextMenu.x}px; top: {contextMenu.y}px;"

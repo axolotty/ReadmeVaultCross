@@ -11,7 +11,7 @@
   let loading = false;
   let error = "";
   let preview: FetchedReadme | null = null;
-  let selectedColor = ACCENT_COLORS[0];
+  let selectedColor: string = ACCENT_COLORS[0];
   let importing = false;
 
   function close() {
@@ -64,6 +64,7 @@
 
 <svelte:window on:keydown={onKeyDown} />
 
+<!-- svelte-ignore a11y-click-events-have-key-events a11y-no-static-element-interactions -->
 <div class="modal-overlay" on:click|self={close}>
   <div class="modal-box import-modal">
     <div class="modal-header">
@@ -79,6 +80,7 @@
     <div class="modal-body">
       <div class="form-group">
         <label for="gh-url">URL du dépôt</label>
+        <!-- svelte-ignore a11y-autofocus -->
         <input
           id="gh-url"
           type="url"
@@ -136,6 +138,7 @@
           </div>
 
           <div class="color-section">
+            <!-- svelte-ignore a11y-label-has-associated-control -->
             <label>Couleur du projet</label>
             <div class="color-grid">
               {#each ACCENT_COLORS as c}
@@ -150,6 +153,7 @@
           </div>
 
           <div class="preview-readme">
+            <!-- svelte-ignore a11y-label-has-associated-control -->
             <label>Aperçu README ({(preview.content.length / 1024).toFixed(1)} Ko)</label>
             <textarea
               class="readme-preview-text"

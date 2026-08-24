@@ -22,14 +22,6 @@ export type SortMode =
 
 export type TabMode = "rendered" | "raw" | "info";
 
-export interface AppState {
-  projects: Project[];
-  selectedId: string | null;
-  searchQuery: string;
-  sortMode: SortMode;
-  activeTag: string | null;
-}
-
 export const ACCENT_COLORS = [
   "#6C63FF",
   "#FF6584",
@@ -51,6 +43,20 @@ export function generateId(): string {
 
 export function nowISO(): string {
   return new Date().toISOString();
+}
+
+export function formatDate(iso: string): string {
+  return new Date(iso).toLocaleDateString("fr-FR", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
+}
+
+export function formatSize(bytes: number): string {
+  if (bytes < 1024) return `${bytes} o`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} Ko`;
+  return `${(bytes / 1024 / 1024).toFixed(2)} Mo`;
 }
 
 export function getInitials(name: string): string {
