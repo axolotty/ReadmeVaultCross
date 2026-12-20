@@ -81,5 +81,5 @@ jobs:
             chmod +x ReadmeVault_*.AppImage
             ./ReadmeVault_*.AppImage
             ```
-          releaseDraft: false
+          releaseDraft: true
           prerelease: false

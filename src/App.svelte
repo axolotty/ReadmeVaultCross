@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { listen } from "@tauri-apps/api/event";
+  import { invoke } from "@tauri-apps/api/core";
   import Sidebar from "./lib/components/Sidebar.svelte";
   import ProjectDetail from "./lib/components/ProjectDetail.svelte";
   import ProjectForm from "./lib/components/ProjectForm.svelte";
@@ -36,6 +37,15 @@
     await listen("menu:check-update", () => (showUpdater = true));
   });
 
+  // La webview n'ouvre pas les liens `target="_blank"` de la même façon sur
+  // chaque OS : tous passent par le navigateur du système.
+  function openLink(e: MouseEvent) {
+    const link = (e.target as Element).closest?.("a[href]") as HTMLAnchorElement | null;
+    if (!link) return;
+    e.preventDefault();
+    invoke("open_url", { url: link.href }).catch(console.error);
+  }
+
   function handleNewProject() {
     editingProject = null;
     showProjectForm = true;
@@ -62,6 +72,8 @@
     input.click();
   }
 </script>
+
+<svelte:window on:click={openLink} />
 
 <div class="app-layout">
   <Sidebar

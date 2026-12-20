@@ -29,7 +29,7 @@ Application desktop multiplateforme pour stocker, organiser et consulter les REA
 | **Import GitHub** | Colle une URL de dépôt pour récupérer le README automatiquement via l'API GitHub |
 | **Import en masse** | Importe plusieurs READMEs depuis une organisation ou une liste de repos GitHub |
 | **Import local** | Ouvre un fichier `.md` / `.txt` - le titre est détecté automatiquement |
-| **Rendu Markdown** | Affichage rendu avec coloration syntaxique des blocs de code (highlight.js) |
+| **Rendu Markdown** | Affichage rendu, HTML des README assaini |
 | **Vue brute** | Accès au contenu Markdown source |
 | **Épingler** | Clic droit → Épingler pour garder un projet en tête de liste |
 | **Multi-sélection** | `⌘+clic` pour sélectionner plusieurs projets et les supprimer en lot |
@@ -139,7 +139,7 @@ ReadmeVaultCross/
 │       ├── types.ts            # Types TypeScript (Project, SortMode…)
 │       ├── store.ts            # État global Svelte (writable/derived)
 │       ├── github.ts           # Appels API GitHub (README, infos repo)
-│       ├── markdown.ts         # Rendu Markdown (marked + highlight.js)
+│       ├── markdown.ts         # Rendu Markdown (marked + DOMPurify)
 │       └── components/
 │           ├── Sidebar.svelte          # Liste projets, recherche, tri, tags
 │           ├── ProjectDetail.svelte    # Affichage README (rendu/brut/infos)
@@ -189,12 +189,11 @@ Les données sont stockées localement via les commandes Rust `save_projects` / 
 
 | Couche | Technologie |
 |---|---|
-| UI Framework | [Svelte 4](https://svelte.dev) |
+| UI Framework | [Svelte 5](https://svelte.dev) |
 | Desktop | [Tauri 2](https://tauri.app) |
 | Backend | [Rust](https://www.rust-lang.org) (stable) |
-| Bundler | [Vite 5](https://vitejs.dev) |
-| Rendu Markdown | [marked](https://marked.js.org) + [marked-highlight](https://github.com/markedjs/marked-highlight) |
-| Coloration syntaxique | [highlight.js](https://highlightjs.org) |
+| Bundler | [Vite 6](https://vite.dev) |
+| Rendu Markdown | [marked](https://marked.js.org), assaini par [DOMPurify](https://github.com/cure53/DOMPurify) |
 | Langage | TypeScript 5 |
 
 ---
@@ -212,10 +211,14 @@ Plateformes compilées en parallèle :
 
 ### Publier une release
 
+Mettre le même numéro dans `package.json`, `src-tauri/tauri.conf.json` et `src-tauri/Cargo.toml` (puis `npm install` et `cargo update -w` dans `src-tauri`), committer, puis :
+
 ```bash
-git tag v1.0.0
-git push origin v1.0.0
+git tag v1.0.4
+git push origin v1.0.4
 ```
+
+L'application se met à jour grâce au fichier `latest.json` joint à la release : vérifier qu'il y figure.
 
 La release est créée en **draft** - vérifier les artefacts avant de la publier manuellement sur GitHub.
 
